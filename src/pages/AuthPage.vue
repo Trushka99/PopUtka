@@ -652,19 +652,34 @@ const sex = computed(() => [langStore.t("man"), langStore.t("feman")]);
   --pad-top: calc(env(safe-area-inset-top) + 16px);
   --pad-bottom: calc(env(safe-area-inset-bottom) + 16px);
 
-  background-image: url("/images/background.png");
+  position: relative;
+  /* Свой слой наложения: фон (::before, z-index -1) лежит под карточкой */
+  isolation: isolate;
   width: 100%;
   min-height: 100dvh;
   padding: var(--pad-top) 1rem var(--pad-bottom);
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
   display: flex;
   justify-content: center;
   align-items: center;
   @media (max-width: 768px) {
     --pad-top: calc(env(safe-area-inset-top) + 76px);
+  }
+
+  /* Картинка — отдельный неподвижный слой на весь экран (100lvh).
+     В Safari на iPhone страница продолжается под полупрозрачной нижней
+     панелью браузера; с фоном высотой 100dvh там оставалась полоса
+     голого цвета страницы. Фиксированный слой высоту документа не меняет,
+     поэтому прокрутки нет */
+  &::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100lvh;
+    z-index: -1;
+    background: url("/images/background.png") center / cover no-repeat;
+    pointer-events: none;
   }
 }
 
