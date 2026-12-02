@@ -28,7 +28,11 @@ watch(route, setBodyClass);
 <template>
   <v-app>
     <HeaderComponent v-if="route.path !== '/login'" />
-    <v-main class="app-main" style="background-color: rgb(238, 238, 238)">
+    <v-main
+      class="app-main"
+      :class="{ 'app-main--with-menu': route.path !== '/login' }"
+      style="background-color: rgb(238, 238, 238)"
+    >
       <RouterView />
     </v-main>
     <v-snackbar v-model="snackbar.show" :timeout="3000" :color="snackbar.color">
@@ -42,9 +46,10 @@ watch(route, setBodyClass);
 </template>
 
 <style scoped>
-/* На телефоне снизу висит плавающее меню — контент не должен прятаться под ним */
+/* На телефоне снизу висит плавающее меню — контент не должен прятаться под ним.
+   Только там, где меню показывается (на логине его нет) */
 @media (max-width: 768px) {
-  .app-main {
+  .app-main--with-menu {
     /* высота меню (70) + его отступ снизу + немного воздуха */
     padding-bottom: calc(
       86px + max(8px, calc(env(safe-area-inset-bottom) - 14px))
