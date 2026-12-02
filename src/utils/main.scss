@@ -10,8 +10,48 @@ body.default-page {
   background-color: #fff;
 }
 
-/* Safari на iPhone показывает этот цвет под своей нижней панелью, ниже картинки
-   логина. Поэтому он совпадает с низом картинки, а не с верхом */
+/* ---------- Логин в Safari на iPhone ----------
+   Safari растягивает страницу под свои панели (статус-бар сверху,
+   плавающая панель снизу) и показывает там фон страницы вокруг картинки.
+   Картинка сверху светлая, снизу тёмная — поэтому одного цвета мало:
+   выше страницы должен быть светлый, ниже — тёмный. */
+$login-top: #c1e8ff;
+$login-bottom: #7cb8e5;
+
+/* Фон всего холста: двойная высота страницы, отцентрованная — над страницей
+   оказывается светлая половина, под ней тёмная */
+html:has(body.login-page) {
+  background:
+    linear-gradient($login-top 50%, $login-bottom 50%) 0 50% / 100% 200%
+      no-repeat,
+    $login-bottom;
+}
+
 body.login-page {
-  background-color: #7cb8e5;
+  background: transparent;
+}
+
+/* Safari также берёт цвет панелей с неподвижных элементов у краёв экрана —
+   даём ему такие полоски нужного цвета (под статус-баром и в 1px у низа,
+   поверх совпадающего по цвету края картинки, поэтому их не видно) */
+body.login-page::before,
+body.login-page::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+body.login-page::before {
+  top: 0;
+  height: max(1px, env(safe-area-inset-top));
+  background: $login-top;
+}
+
+body.login-page::after {
+  bottom: 0;
+  height: 1px;
+  background: $login-bottom;
 }
