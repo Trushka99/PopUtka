@@ -14,7 +14,11 @@ const payStatus = ref<string>("");
 const langStore = useLangStore();
 const loading = ref<boolean>(false);
 const paymentSuccess = ref(false);
-const open = () => (isOpen.value = true);
+const open = () => {
+  // После неудачи при новом открытии снова показываем выбор способа оплаты
+  if (payStatus.value === "error") payStatus.value = "";
+  isOpen.value = true;
+};
 const close = () => (isOpen.value = false);
 const { trip, bookingId } = defineProps<{
   trip: TTripCard;
@@ -110,7 +114,11 @@ defineExpose({ open, close });
         v-else-if="payStatus === 'success'"
         @close="handleSuccessClose"
       />
-      <FailPayment v-else-if="payStatus === 'error'" @close="close" />
+      <FailPayment
+        v-else-if="payStatus === 'error'"
+        @close="close"
+        @retry="payStatus = ''"
+      />
       <div v-else>
         <div class="modal-header">
           <h3>{{ langStore.t("paymentfor") }}</h3>
