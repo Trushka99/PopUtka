@@ -1,110 +1,227 @@
 <script setup lang="ts">
+import { computed, ref } from "vue";
+import { useRoute } from "vue-router";
 import { useLangStore } from "@/stores/langStore";
-const langStore = useLangStore();
 import CreateTrip from "@/pages/CreateTrip.vue";
-import { useNotifications } from "@/composables/useNotifications";
-import { ref } from "vue";
-const { unreadCount } = useNotifications();
-const tripDialog = ref(false);
-</script>
-<template>
-  <div class="mobile-bottom-bar">
-    <div class="menu_list">
-      <RouterLink
-        class="link"
-        :to="`/search?departureAt=${new Date().toISOString().split('T')[0]}`"
-      >
-        <div class="menu_item">
-          <v-icon size="large" color="rgba(0, 128, 255, 1)">mdi-magnify</v-icon>
-        </div></RouterLink
-      >
-      <v-dialog v-model="tripDialog" max-width="940">
-        <template v-slot:activator="{ props: activatorProps }">
-          <div v-bind="activatorProps" class="menu_item">
-            <v-icon size="large" color="rgba(0, 128, 255, 1)"
-              >mdi-road-variant</v-icon
-            >
-          </div>
-        </template>
 
-        <template v-slot:default>
-          <CreateTrip :closeDialog="() => (tripDialog = false)" />
-        </template>
-      </v-dialog>
-      <RouterLink class="link" to="/chats">
-        <div class="menu_item">
-          <v-icon size="large" color="rgba(0, 128, 255, 1)"
-            >mdi-list-box</v-icon
-          >
-        </div></RouterLink
-      >
-      <RouterLink class="link" to="/notifications">
-        <div class="menu_item">
-          <v-icon size="large" color="rgba(0, 128, 255, 1)">
-            mdi-bell-circle-outline
-          </v-icon>
-          <span v-if="unreadCount" class="menu_badge">{{
-            unreadCount > 9 ? "9+" : unreadCount
-          }}</span>
-        </div></RouterLink
-      >
-      <RouterLink class="link" to="/users/me">
-        <div class="menu_item">
-          <v-icon size="large" color="rgba(0, 128, 255, 1)">mdi-account</v-icon>
-        </div></RouterLink
-      >
+// Нижнее меню для телефона: плавающая «стеклянная» плашка с подписями.
+const langStore = useLangStore();
+const route = useRoute();
+const tripDialog = ref(false);
+
+const today = () => new Date().toISOString().split("T")[0];
+
+type Item = {
+  key: string;
+  icon: string;
+  label: string;
+  to?: string;
+};
+
+const items = computed<Item[]>(() => [
+  { key: "search", icon: "mdi-magnify", label: langStore.t("search"), to: "/" },
+  {
+    key: "rides",
+    icon: "mdi-car-outline",
+    label: langStore.t("rides"),
+    to: `/search?departureAt=${today()}`,
+  },
+  { key: "create", icon: "mdi-plus-circle-outline", label: langStore.t("create") },
+  {
+    key: "chats",
+    icon: "mdi-forum-outline",
+    label: langStore.t("chats_title"),
+    to: "/chats",
+  },
+  {
+    key: "profile",
+    icon: "mdi-account-circle-outline",
+    label: langStore.t("profile"),
+    to: "/users/me",
+  },
+]);
+
+// Какой пункт подсвечен. Открытое окно создания поездки важнее адреса.
+const activeKey = computed(() => {
+  if (tripDialog.value) return "create";
+  const p = route.path;
+  if (p === "/") return "search";
+  if (p.startsWith("/search")) return "rides";
+  if (p.startsWith("/chats")) return "chats";
+  if (p === "/users/me") return "profile";
+  return null;
+});
+
+const activeIndex = computed(() =>
+  items.value.findIndex((i) => i.key === activeKey.value),
+);
+</script>
+
+<template>
+  <nav class="bottom-bar" :aria-label="langStore.t('menu')">
+    <div class="bottom-bar__inner">
+      <!-- Тёмная «линза» под активным пунктом, переезжает между пунктами -->
+      <span
+        class="bottom-bar__lens"
+        :class="{ 'bottom-bar__lens--hidden': activeIndex < 0 }"
+        :style="{ '--i': Math.max(activeIndex, 0) }"
+        aria-hidden="true"
+      ></span>
+
+      <template v-for="item in items" :key="item.key">
+        <RouterLink
+          v-if="item.to"
+          :to="item.to"
+          class="bottom-bar__item"
+          :class="{ 'bottom-bar__item--active': activeKey === item.key }"
+          :aria-current="activeKey === item.key ? 'page' : undefined"
+        >
+          <v-icon size="26" class="bottom-bar__icon">{{ item.icon }}</v-icon>
+          <span class="bottom-bar__label">{{ item.label }}</span>
+        </RouterLink>
+
+        <v-dialog v-else v-model="tripDialog" max-width="940">
+          <template #activator="{ props: activatorProps }">
+            <button
+              v-bind="activatorProps"
+              type="button"
+              class="bottom-bar__item"
+              :class="{ 'bottom-bar__item--active': activeKey === item.key }"
+            >
+              <v-icon size="26" class="bottom-bar__icon">{{ item.icon }}</v-icon>
+              <span class="bottom-bar__label">{{ item.label }}</span>
+            </button>
+          </template>
+
+          <template #default>
+            <CreateTrip :closeDialog="() => (tripDialog = false)" />
+          </template>
+        </v-dialog>
+      </template>
     </div>
-  </div>
+  </nav>
 </template>
+
 <style lang="scss" scoped>
-.mobile-bottom-bar {
+$accent: #ff7a00;
+
+.bottom-bar {
   display: none;
 
   @media (max-width: 768px) {
+    display: block;
     position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
+    left: 10px;
+    right: 10px;
     /* На iPhone без кнопки «Домой» меню не должно уходить под полоску жестов */
-    height: calc(60px + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
-    background-color: #fff;
-    border-top: 1px solid #ccc;
+    bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 2000;
   }
 }
-.link {
-  text-decoration: none;
-}
-.menu_list {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 75%;
-  margin: 0 auto;
-}
-.menu_item {
+
+.bottom-bar__inner {
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: 70px;
+  padding: 5px;
+  border-radius: 999px;
+  /* Светлое матовое стекло: сквозь него размыто видно страницу */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(235, 243, 255, 0.4) 100%
+  );
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(160, 190, 230, 0.25),
+    0 12px 32px rgba(20, 60, 140, 0.18),
+    0 2px 6px rgba(20, 60, 140, 0.08);
+}
+
+/* Более плотная стеклянная «линза» под активным пунктом */
+.bottom-bar__lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 5);
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 244, 232, 0.85) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 4px 12px rgba(255, 128, 0, 0.18),
+    inset 0 1px 0 #fff;
+  transform: translateX(calc(var(--i) * 100%));
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+
+  &--hidden {
+    opacity: 0;
+  }
+}
+
+.bottom-bar__item {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-}
-.menu_badge {
-  position: absolute;
-  top: -6px;
-  right: -10px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border: 2px solid #fff;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 2px;
+  border: none;
   border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: #ff6d00;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
+  background: transparent;
+  color: #22344f;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease;
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: -2px;
+  }
+
+  &:active .bottom-bar__icon {
+    transform: scale(0.9);
+  }
+
+  &--active {
+    color: $accent;
+  }
+}
+
+.bottom-bar__icon {
+  color: inherit;
+  transition: transform 0.15s ease;
+}
+
+.bottom-bar__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-bar__lens {
+    transition: none;
+  }
 }
 </style>

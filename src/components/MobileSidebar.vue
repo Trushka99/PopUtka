@@ -5,6 +5,7 @@ import { useLangStore } from "@/stores/langStore";
 import LangSwitcher from "@/components/LangSwitcher.vue";
 import InstallAppButton from "@/components/InstallAppButton.vue";
 import { mediaUrl } from "@/utils/tripFormat";
+import { useNotifications } from "@/composables/useNotifications";
 
 // Мобильный сайдбар: выезжает справа по кнопке-бургеру в шапке.
 const open = defineModel<boolean>({ default: false });
@@ -20,6 +21,7 @@ const langStore = useLangStore();
 const route = useRoute();
 
 const isLoggedIn = computed(() => !!langStore.user?.id);
+const { unreadCount } = useNotifications();
 const fullName = computed(() =>
   [langStore.user?.firstName, langStore.user?.lastName].filter(Boolean).join(" "),
 );
@@ -34,6 +36,7 @@ type NavItem = {
   label: string;
   to?: string;
   active: boolean;
+  badge?: number;
 };
 
 const items = computed<NavItem[]>(() => [
@@ -58,6 +61,18 @@ const items = computed<NavItem[]>(() => [
     to: "/chats",
     active: route.path.startsWith("/chats"),
   },
+  ...(isLoggedIn.value
+    ? [
+        {
+          key: "notifications",
+          icon: "mdi-bell-outline",
+          label: langStore.t("notifications"),
+          to: "/notifications",
+          active: route.path.startsWith("/notifications"),
+          badge: unreadCount.value,
+        },
+      ]
+    : []),
   {
     key: "contacts",
     icon: "mdi-phone-outline",
@@ -226,6 +241,9 @@ onBeforeUnmount(() => {
                 >
                   <v-icon size="24" class="nav__icon">{{ item.icon }}</v-icon>
                   {{ item.label }}
+                  <span v-if="item.badge" class="nav__badge">{{
+                    item.badge > 9 ? "9+" : item.badge
+                  }}</span>
                 </RouterLink>
                 <button v-else type="button" class="nav__item">
                   <v-icon size="24" class="nav__icon">{{ item.icon }}</v-icon>
@@ -562,6 +580,20 @@ onBeforeUnmount(() => {
 
 .nav__icon {
   color: #3a4a5e;
+}
+
+.nav__badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: #ff6d00;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .sidebar__divider {

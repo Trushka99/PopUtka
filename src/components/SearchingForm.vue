@@ -8,6 +8,8 @@ const route = useRoute();
 
 const router = useRouter();
 const langStore = useLangStore();
+// card — на телефоне форма собрана в одну белую карточку (главная страница)
+const props = defineProps<{ card?: boolean }>();
 const emit = defineEmits<{
   (
     e: "search",
@@ -160,7 +162,11 @@ const onDateSelected = (val: string | Date) => {
 </script>
 
 <template>
-  <div ref="searchBar" class="search-bar">
+  <div
+    ref="searchBar"
+    class="search-bar"
+    :class="{ 'search-bar--card': props.card }"
+  >
     <v-autocomplete
       v-model="from"
       v-model:menu="fromMenu"
@@ -170,7 +176,7 @@ const onDateSelected = (val: string | Date) => {
       density="compact"
       hide-details
       variant="solo"
-      class="autocompl"
+      class="autocompl autocompl--city"
     >
       <template #prepend-inner>
         <v-icon size="30" class="my-icon">mdi-map-marker</v-icon>
@@ -182,11 +188,13 @@ const onDateSelected = (val: string | Date) => {
       :items="cityList"
       :label="langStore.t('to')"
       :menu-props="cityMenuProps"
-      prepend-inner-icon="mdi-map-marker-outline"
+      :prepend-inner-icon="
+        props.card ? 'mdi-map-marker' : 'mdi-map-marker-outline'
+      "
       density="compact"
       hide-details
       variant="solo"
-      class="autocompl"
+      class="autocompl autocompl--city"
     />
 
     <v-menu
@@ -233,9 +241,10 @@ const onDateSelected = (val: string | Date) => {
       </template>
     </v-text-field>
 
-    <v-btn class="search_btn" @click="loadTrips">{{
-      langStore.t("search")
-    }}</v-btn>
+    <v-btn class="search_btn" @click="loadTrips">
+      <v-icon class="search_btn__icon" size="24">mdi-magnify</v-icon>
+      {{ langStore.t("search") }}
+    </v-btn>
   </div>
 </template>
 
@@ -288,6 +297,10 @@ const onDateSelected = (val: string | Date) => {
 
 .search_btn {
   flex: none;
+}
+/* Лупа в кнопке видна только в мобильной карточке */
+.search_btn__icon {
+  display: none;
 }
 .search-bar {
   display: flex;
@@ -385,6 +398,91 @@ const onDateSelected = (val: string | Date) => {
   }
   .passengers-modal {
     margin-left: 0;
+  }
+}
+
+/* ---------- Мобильная карточка поиска (главная) ---------- */
+@media (max-width: 920px) {
+  .search-bar--card {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 560px;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow:
+      0 18px 40px rgba(0, 30, 110, 0.28),
+      0 2px 6px rgba(0, 30, 110, 0.12);
+  }
+
+  .search-bar--card :deep(.v-field) {
+    height: 58px;
+    padding-left: 12px;
+    border-radius: 18px !important;
+    box-shadow: none;
+    font-size: 16px;
+  }
+
+  /* Города — отдельные поля с рамкой и мягкой тенью */
+  .search-bar--card .autocompl--city :deep(.v-field) {
+    border: 1px solid #e3ebf5;
+    box-shadow: 0 4px 12px rgba(20, 60, 120, 0.07);
+  }
+
+  /* Дата и пассажиры — строки списка с разделителем */
+  .search-bar--card .autocompl--date :deep(.v-field),
+  .search-bar--card .autocompl--seats :deep(.v-field) {
+    border-radius: 0 !important;
+    background: transparent !important;
+    border-bottom: 1px solid #e8eef5;
+  }
+
+  .search-bar--card .autocompl--date :deep(input),
+  .search-bar--card .autocompl--seats :deep(input) {
+    font-weight: 600;
+    color: #0f1d33;
+  }
+
+  .search-bar--card :deep(.v-field__prepend-inner .v-icon) {
+    font-size: 26px;
+  }
+
+  /* Кнопки «− / +» — светло-голубые кружки */
+  .search-bar--card .autocompl--seats :deep(.v-field__append-inner) {
+    gap: 8px;
+    padding-right: 4px;
+  }
+
+  .search-bar--card .autocompl--seats :deep(.v-field__append-inner .v-btn) {
+    width: 38px;
+    height: 38px;
+    background: #e8f1fd;
+    box-shadow: none;
+  }
+
+  .search-bar--card .autocompl--seats :deep(.v-field__append-inner .v-btn--disabled) {
+    background: #f1f4f8;
+    opacity: 1;
+  }
+
+  .search-bar--card .search_btn {
+    height: 56px !important;
+    margin-top: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffc400 0%, #ff9800 55%, #ff7a00 100%);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 10px 22px rgba(255, 128, 0, 0.35);
+  }
+
+  .search-bar--card .search_btn__icon {
+    display: inline-flex;
+    margin-right: 8px;
+    color: #fff !important;
   }
 }
 </style>

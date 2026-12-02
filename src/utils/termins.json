@@ -1,5 +1,12 @@
 {
   "en": {
+    "pay_ok_title": "Hooray, paid!",
+    "pay_fail_title": "Oops, payment didn't go through",
+    "status_paid": "Paid",
+    "status_unpaid": "Not paid",
+    "hero_subtitle": "Find travel companions or offer a ride",
+    "popular_routes": "Popular routes",
+    "see_all": "All",
     "user_already_exists": "User already exists",
     "recover_password": "Recover password",
     "reserved": "All rights reserved",
@@ -442,6 +449,13 @@
     "unknown_error": "Something went wrong. Please try again"
   },
   "ru": {
+    "pay_ok_title": "Ура, оплачено!",
+    "pay_fail_title": "Ой, оплата не прошла",
+    "status_paid": "Оплачено",
+    "status_unpaid": "Не оплачено",
+    "hero_subtitle": "Найдите попутчиков или предложите поездку",
+    "popular_routes": "Популярные направления",
+    "see_all": "Все",
     "user_not_found": "Пользователь не найден",
     "verification_code_sent": "Код подтверждения отправлен",
     "verification_code_send_error": "Ошибка при отправке кода",
@@ -884,6 +898,13 @@
     "unknown_error": "Что-то пошло не так. Попробуйте ещё раз"
   },
   "uz": {
+    "pay_ok_title": "Ura, to‘landi!",
+    "pay_fail_title": "Voy, to‘lov o‘tmadi",
+    "status_paid": "To‘langan",
+    "status_unpaid": "To‘lanmagan",
+    "hero_subtitle": "Hamroh toping yoki safar taklif qiling",
+    "popular_routes": "Mashhur yo‘nalishlar",
+    "see_all": "Barchasi",
     "contact_pass": "Yo'lovchiga yozing",
     "contact_drive": "Haydovchiga yozing",
     "user_not_found": "Foydalanuvchi topilmadi",

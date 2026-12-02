@@ -276,6 +276,10 @@ const badge = computed(() => (unreadCount.value > 9 ? "9+" : unreadCount.value))
       @click="menuOpen = true"
     >
       <v-icon>mdi-menu</v-icon>
+      <span
+        v-if="unreadCount || pendingRequests"
+        class="header__hamburger-dot"
+      ></span>
     </v-btn>
   </header>
 
@@ -506,6 +510,18 @@ const badge = computed(() => (unreadCount.value > 9 ? "9+" : unreadCount.value))
 }
 .header__hamburger {
   display: none;
+  position: relative;
+}
+/* Непрочитанные уведомления или заявки — точка на бургере */
+.header__hamburger-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #ff6d00;
 }
 .header__text {
   font-size: 18px;
@@ -543,6 +559,8 @@ const badge = computed(() => (unreadCount.value > 9 ? "9+" : unreadCount.value))
 @media (max-width: 920px) {
   .header__hamburger {
     display: block;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(20, 60, 120, 0.14);
   }
   .header {
     padding: 10px 10px;
