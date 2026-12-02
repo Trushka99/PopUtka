@@ -10,6 +10,8 @@ body.default-page {
   background-color: #fff;
 }
 
+/* Safari на iPhone показывает этот цвет под своей нижней панелью, ниже картинки
+   логина. Поэтому он совпадает с низом картинки, а не с верхом */
 body.login-page {
-  background-color: #c1e8ff;
+  background-color: #7cb8e5;
 }
