@@ -46,6 +46,8 @@ watch(route, setBodyClass);
   </v-app>
 
   <MobileBottomMenu v-if="route.path !== '/login'" />
+  <!-- Светлая полоса у верхнего края: по ней Safari красит панель сверху (см. main.scss) -->
+  <div v-if="route.path === '/login'" class="login-top-edge" aria-hidden="true"></div>
 </template>
 
 <style scoped>
