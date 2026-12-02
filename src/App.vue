@@ -45,7 +45,10 @@ watch(route, setBodyClass);
 /* На телефоне снизу висит плавающее меню — контент не должен прятаться под ним */
 @media (max-width: 768px) {
   .app-main {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    /* высота меню (70) + его отступ снизу + немного воздуха */
+    padding-bottom: calc(
+      86px + max(8px, calc(env(safe-area-inset-bottom) - 14px))
+    ) !important;
   }
   /* У главной низ белый, без серой полосы под меню */
   .app-main:has(.homePage) {

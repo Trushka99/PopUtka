@@ -113,8 +113,10 @@ $accent: #ff7a00;
     position: fixed;
     left: 10px;
     right: 10px;
-    /* На iPhone без кнопки «Домой» меню не должно уходить под полоску жестов */
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    /* Полоска жестов iPhone занимает только низ безопасной зоны (34px),
+       поэтому весь отступ не нужен: меню стоит чуть выше полоски (~20px).
+       На телефонах без полоски — 8px от края */
+    bottom: max(8px, calc(env(safe-area-inset-bottom) - 14px));
     z-index: 2000;
   }
 }
@@ -134,12 +136,16 @@ $accent: #ff7a00;
   );
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  /* Тонкий край, чтобы стекло читалось и на белом фоне без тени */
+  border: 1px solid rgba(150, 175, 210, 0.45);
+  /* Без внешней тени — только внутренние блики стекла */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(160, 190, 230, 0.25),
-    0 12px 32px rgba(20, 60, 140, 0.18),
-    0 2px 6px rgba(20, 60, 140, 0.08);
+    inset 0 -1px 0 rgba(160, 190, 230, 0.25);
+  /* Размытие фона в мобильных браузерах игнорирует скругление и
+     рисуется прямоугольником — обрезаем плашку строго по её форме */
+  clip-path: inset(0 round 999px);
+  isolation: isolate;
 }
 
 /* Более плотная стеклянная «линза» под активным пунктом */
