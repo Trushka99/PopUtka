@@ -9,14 +9,17 @@ import MobileBottomMenu from "./components/MobileBottomMenu.vue";
 const route = useRoute();
 import { useSnackbarStore } from "@/stores/snackbarStore";
 const snackbar = useSnackbarStore();
+// Цвет панелей браузера: на логине — как светлый верх картинки
+const themeMeta = document.querySelector<HTMLMetaElement>(
+  'meta[name="theme-color"]',
+);
+const defaultTheme = themeMeta?.content;
 const setBodyClass = () => {
-  if (route.path === "/login") {
-    document.body.classList.add("login-page");
-    document.body.classList.remove("default-page");
-  } else {
-    document.body.classList.add("default-page");
-    document.body.classList.remove("login-page");
-  }
+  const isLogin = route.path === "/login";
+  document.body.classList.toggle("login-page", isLogin);
+  document.body.classList.toggle("default-page", !isLogin);
+  if (themeMeta && defaultTheme)
+    themeMeta.content = isLogin ? "#c1e8ff" : defaultTheme;
 };
 // при инициализации
 setBodyClass();

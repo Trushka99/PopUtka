@@ -31,27 +31,19 @@ body.login-page {
   background: transparent;
 }
 
-/* Safari также берёт цвет панелей с неподвижных элементов у краёв экрана —
-   даём ему такие полоски нужного цвета (под статус-баром и в 1px у низа,
-   поверх совпадающего по цвету края картинки, поэтому их не видно) */
-body.login-page::before,
-body.login-page::after {
+/* Цвет под верхней панелью Safari берёт с неподвижного (fixed) элемента
+   у верхнего края экрана; если такого нет — с фона страницы (а он тёмный,
+   под нижнюю панель). Поэтому сверху кладём полосу светлого цвета.
+   Safari находит её, «тыкая» в точки у края, поэтому у неё не должно быть
+   pointer-events: none, и она должна быть не в 1px. Верх картинки
+   однотонный #c1e7ff, так что полосу не видно, а кнопок в ней нет. */
+body.login-page::before {
   content: "";
   position: fixed;
+  top: 0;
   left: 0;
   right: 0;
   z-index: 1;
-  pointer-events: none;
-}
-
-body.login-page::before {
-  top: 0;
-  height: max(1px, env(safe-area-inset-top));
+  height: calc(env(safe-area-inset-top) + 12px);
   background: $login-top;
-}
-
-body.login-page::after {
-  bottom: 0;
-  height: 1px;
-  background: $login-bottom;
 }
